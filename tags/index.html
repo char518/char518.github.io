@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html class="theme-next muse" lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#222">
+  <meta name="description" content="Charl Blog 的文章标签：Java 与 Python。">
+  <link rel="canonical" href="https://char518.github.io/tags/">
+  <link rel="stylesheet" href="/lib/font-awesome/css/font-awesome.min.css?v=4.6.2">
+  <link rel="stylesheet" href="/css/main.css?v=5.1.4">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png?v=5.1.4">
+  <title>Tags | Charl Blog</title>
+  <style>
+    .tag-cloud-tags { padding: 50px 20px 70px; text-align: center; }
+    .tag-cloud-tags a { border-bottom: 1px solid #999; }
+    .tag-cloud-tags a:hover { border-bottom-color: #222; }
+    .tag-cloud-tags sup { margin-left: 4px; color: #999; font-size: 12px; }
+    .tags-archive-link { padding: 0 20px 40px; text-align: center; }
+    .tags-archive-link a { border-bottom: 1px solid #999; }
+    .site-nav.is-open { display: block !important; }
+  </style>
+</head>
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container">
+    <div class="headband"></div>
+    <header id="header" class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner">
+        <div class="site-brand-wrapper">
+          <div class="site-meta">
+            <div class="custom-logo-site-title">
+              <a href="/" class="brand" rel="start">
+                <span class="logo-line-before"><i></i></span>
+                <span class="site-title">Charl Blog</span>
+                <span class="logo-line-after"><i></i></span>
+              </a>
+            </div>
+            <p class="site-subtitle">charl's blog</p>
+          </div>
+          <div class="site-nav-toggle">
+            <button type="button" aria-label="切换导航" aria-expanded="false" aria-controls="blog-menu">
+              <span class="btn-bar"></span><span class="btn-bar"></span><span class="btn-bar"></span>
+            </button>
+          </div>
+        </div>
+        <nav class="site-nav" id="blog-menu">
+          <ul id="menu" class="menu">
+            <li class="menu-item menu-item-home"><a href="/" rel="section"><i class="menu-item-icon fa fa-fw fa-home"></i><br>Home</a></li>
+            <li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="menu-item-icon fa fa-fw fa-archive"></i><br>Archives</a></li>
+            <li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="menu-item-icon fa fa-fw fa-tags"></i><br>Tags</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          <div id="content" class="content">
+            <section class="post-block tag">
+              <div id="posts" class="posts-collapse">
+                <div class="collection-title"><h1>Tags<small>2 tags</small></h1></div>
+                <div class="tag-cloud">
+                  <div class="tag-cloud-tags">
+                    <a href="/tags/Java/" style="font-size: 30px; color: #222;">Java<sup>1</sup></a>
+                    <a href="/tags/python/" style="font-size: 24px; color: #555;">python<sup>1</sup></a>
+                  </div>
+                </div>
+                <div class="tags-archive-link"><a href="/archives/">浏览全部 3 篇文章 →</a></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer id="footer" class="footer">
+      <div class="footer-inner">
+        <div class="copyright">© 2018–2026 <span class="author">charl</span></div>
+        <div class="powered-by">Powered by <a class="theme-link" href="https://hexo.io" target="_blank" rel="noopener noreferrer">Hexo</a></div>
+      </div>
+    </footer>
+  </div>
+  <script>
+    const menuToggle = document.querySelector('.site-nav-toggle button');
+    const blogMenu = document.querySelector('#blog-menu');
+    menuToggle.addEventListener('click', () => {
+      const open = blogMenu.classList.toggle('is-open');
+      menuToggle.setAttribute('aria-expanded', String(open));
+    });
+  </script>
+</body>
+</html>

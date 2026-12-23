@@ -3,76 +3,99 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090d0b">
-  <meta name="description" content="Charlie Green（char518）的个人主页。Java 后端工程师，关注 AI 应用、RAG、Agent 与开发者工具。">
+  <meta name="theme-color" content="#070a09">
+  <meta name="description" content="Charlie Green（char518）的交互式开发者主页。Java 后端工程师，关注 AI 应用、RAG、Agent 与开发者工具。">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Charlie Green — Java × AI × Developer Tools">
-  <meta property="og:description" content="写可靠代码，造有用工具。查看我的开源项目、课程与工程实践。">
+  <meta property="og:title" content="Charlie Green — Creative Developer">
+  <meta property="og:description" content="写可靠代码，造有用工具。进入我的代码宇宙，探索开源项目、课程与工程实践。">
   <meta property="og:url" content="https://char518.github.io/">
   <meta property="og:image" content="https://char518.github.io/assets/avatar.png">
   <link rel="canonical" href="https://char518.github.io/">
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
   <link rel="stylesheet" href="./assets/portfolio.css">
   <script src="./assets/portfolio.js" defer></script>
-  <title>Charlie Green — Java × AI × Developer Tools</title>
+  <title>Charlie Green — Creative Developer</title>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="noise" aria-hidden="true"></div>
+  <div class="pointer-glow" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true"></div>
 
   <header class="site-header">
     <div class="nav-wrap">
-      <a class="brand" href="#top" aria-label="返回首页">
+      <a class="brand magnetic" href="#top" aria-label="返回首页">
         <span class="brand-mark" aria-hidden="true">&gt;_</span>
         <span class="brand-handle">char518</span>
       </a>
       <nav class="main-nav" aria-label="主导航">
-        <a href="#projects"><span>01</span> 作品</a>
-        <a href="#about"><span>02</span> 关于</a>
-        <a href="#contact"><span>03</span> 联系</a>
+        <a href="#projects" data-nav="projects"><span>01</span> 作品</a>
+        <a href="#about" data-nav="about"><span>02</span> 关于</a>
+        <a href="#contact" data-nav="contact"><span>03</span> 联系</a>
       </nav>
-      <a class="nav-github" href="https://github.com/char518" target="_blank" rel="noopener noreferrer">
-        GitHub <span aria-hidden="true">↗</span>
+      <a class="nav-orbit magnetic" href="#universe" data-nav="universe">
+        <span class="orbit-button-icon" aria-hidden="true"><i></i><i></i></span>
+        项目宇宙
       </a>
     </div>
   </header>
 
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
+      <canvas id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-aurora" aria-hidden="true"></div>
       <div class="hero-word" aria-hidden="true">CHAR518</div>
+      <div class="hero-scanline" aria-hidden="true"></div>
+      <span class="hero-coordinate coordinate-a" aria-hidden="true">31.2304° N / 121.4737° E</span>
+      <span class="hero-coordinate coordinate-b" aria-hidden="true">SYS.0518 / ONLINE</span>
+
       <div class="hero-grid shell">
         <div class="hero-copy">
           <p class="status-line"><span class="status-dot" aria-hidden="true"></span> CURRENTLY BUILDING &amp; LEARNING</p>
           <p class="hero-kicker"><span>const</span> developer = <strong>"Charlie Green"</strong>;</p>
-          <h1 id="hero-title">写可靠代码。<br><em>造有用工具。</em></h1>
+          <div class="role-line" aria-label="Java backend engineer, AI application builder, independent developer">
+            <span id="role-text">JAVA BACKEND ENGINEER</span><span class="role-cursor" aria-hidden="true"></span>
+          </div>
+          <h1 id="hero-title">
+            <span class="title-line"><span>写可靠代码。</span></span>
+            <span class="title-line"><span><em>造有用工具。</em></span></span>
+          </h1>
           <p class="hero-intro">Java 后端工程师，正在把多年工程经验延伸到 AI 应用与独立开发。关注 LLM、RAG、Agent，也喜欢打磨真正好用的桌面工具。</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#projects">查看我的项目 <span aria-hidden="true">↓</span></a>
-            <a class="button button-secondary" href="https://github.com/char518" target="_blank" rel="noopener noreferrer">访问 GitHub <span aria-hidden="true">↗</span></a>
+            <a class="button button-primary magnetic" href="#universe">
+              <span>进入项目宇宙</span>
+              <span class="button-icon" aria-hidden="true">↗</span>
+            </a>
+            <a class="button button-secondary magnetic" href="https://github.com/char518" target="_blank" rel="noopener noreferrer">
+              <span>访问 GitHub</span><span class="button-icon" aria-hidden="true">↗</span>
+            </a>
           </div>
-          <ul class="hero-stack" aria-label="关注技术">
-            <li>Java</li>
-            <li>Spring</li>
-            <li>LLM / RAG</li>
-            <li>Python</li>
-            <li>Rust</li>
-            <li>SwiftUI</li>
-          </ul>
+          <div class="hero-stack-row">
+            <span class="stack-label">TECH / STACK</span>
+            <ul class="hero-stack" aria-label="关注技术">
+              <li>Java</li><li>Spring</li><li>LLM / RAG</li><li>Python</li><li>Rust</li><li>SwiftUI</li>
+            </ul>
+          </div>
         </div>
 
         <div class="badge-stage">
-          <div class="developer-badge">
+          <div class="badge-orbit orbit-one" aria-hidden="true"><i></i><i></i></div>
+          <div class="badge-orbit orbit-two" aria-hidden="true"><i></i></div>
+          <span class="floating-code code-one" aria-hidden="true">{ }</span>
+          <span class="floating-code code-two" aria-hidden="true">&lt;/&gt;</span>
+          <span class="floating-code code-three" aria-hidden="true">01</span>
+          <div class="developer-badge" data-tilt>
             <div class="badge-strap" aria-hidden="true"></div>
             <div class="badge-clip" aria-hidden="true"></div>
-            <div class="badge-meta">
-              <span>DEVELOPER ID</span>
-              <span>NO. 0518</span>
-            </div>
+            <div class="badge-glare" aria-hidden="true"></div>
+            <div class="badge-meta"><span>DEVELOPER ID</span><span>NO. 0518</span></div>
             <div class="badge-profile">
-              <img src="./assets/avatar.png" width="88" height="88" alt="Charlie Green 的 GitHub 头像">
-              <div>
-                <p class="badge-online"><span aria-hidden="true"></span> ONLINE</p>
-                <p class="badge-handle">@char518</p>
+              <div class="avatar-wrap">
+                <img src="./assets/avatar.png" width="88" height="88" alt="Charlie Green 的 GitHub 头像">
+                <span aria-hidden="true"></span>
               </div>
+              <div><p class="badge-online"><span aria-hidden="true"></span> ONLINE</p><p class="badge-handle">@char518</p></div>
             </div>
             <h2>Charlie<br>Green</h2>
             <p class="badge-role">JAVA BACKEND / AI EXPLORER</p>
@@ -84,165 +107,213 @@
             <div class="badge-barcode" aria-hidden="true"></div>
             <p class="badge-foot">GITHUB.COM/CHAR518</p>
           </div>
-          <div class="badge-note" aria-hidden="true">
-            <span>git commit -m</span>
-            <strong>"keep building"</strong>
-          </div>
+          <div class="badge-note" aria-hidden="true"><span>git commit -m</span><strong>"keep building"</strong></div>
         </div>
       </div>
+
       <div class="hero-bottom shell">
-        <a href="#projects" class="scroll-cue"><span aria-hidden="true">↓</span> SCROLL TO EXPLORE</a>
-        <p>JAVA × AI × DEVELOPER TOOLS</p>
+        <a href="#universe" class="scroll-cue"><span class="scroll-mouse" aria-hidden="true"><i></i></span> SCROLL TO EXPLORE</a>
+        <p><span class="live-dot" aria-hidden="true"></span> JAVA × AI × DEVELOPER TOOLS</p>
         <p>ON GITHUB SINCE 2014</p>
       </div>
     </section>
 
-    <section class="section projects-section shell" id="projects" aria-labelledby="projects-title">
-      <div class="section-heading">
+    <section class="universe-section" id="universe" data-section="universe" aria-labelledby="orbit-title">
+      <div class="universe-sticky">
+        <div class="orbit-noise" aria-hidden="true"></div>
+        <header class="orbit-header">
+          <div class="orbit-brand"><span class="brand-mark" aria-hidden="true">&gt;_</span><div><span>CHAR518 / PROJECT INDEX</span><h2 id="orbit-title">项目宇宙</h2></div></div>
+          <div class="orbit-header-actions">
+            <span class="orbit-instruction">悬停暂停 · 拖拽旋转 · 下滑继续</span>
+            <button class="orbit-control-text" id="orbit-pause" type="button" aria-label="暂停或继续旋转项目" aria-pressed="false"><span class="pause-icon" aria-hidden="true">Ⅱ</span><span>暂停旋转</span></button>
+            <a class="orbit-close" href="#projects" aria-label="继续到项目详情">↓</a>
+          </div>
+        </header>
+
+        <div class="orbit-scene" id="orbit-scene">
+          <div class="orbit-path path-one" aria-hidden="true"></div><div class="orbit-path path-two" aria-hidden="true"></div>
+          <div class="orbit-center">
+            <p>SCROLL THROUGH THE CODE.</p>
+            <h3>CODE<br><em>UNIVERSE.</em></h3>
+            <span>CHARLIE GREEN · 2026</span>
+          </div>
+          <div class="orbit-cards" id="orbit-cards">
+            <a class="orbit-card orbit-luxbase" data-orbit-card href="https://github.com/char518/LuxBase" target="_blank" rel="noopener noreferrer">
+              <div class="orbit-card-art"><span>Lux</span><strong>BASE</strong><div class="art-grid"></div><i>DB</i></div>
+              <div class="orbit-card-meta"><span>01 / 04</span><span>RUST</span></div>
+              <h3>LuxBase</h3><p>Open-source database workstation</p><span class="orbit-open-link">OPEN PROJECT ↗</span>
+            </a>
+            <a class="orbit-card orbit-course" data-orbit-card href="https://char518.github.io/python-1day-for-java-devs/" target="_blank" rel="noopener noreferrer">
+              <div class="orbit-card-art"><span>08H</span><strong>PYTHON</strong><div class="art-code">Java → Python<br>→ AI / RAG</div><i>&lt;/&gt;</i></div>
+              <div class="orbit-card-meta"><span>02 / 04</span><span>COURSE</span></div>
+              <h3>8 小时 Python 速成课</h3><p>From Java backend to AI applications</p><span class="orbit-open-link">START LEARNING ↗</span>
+            </a>
+            <a class="orbit-card orbit-charl" data-orbit-card href="https://github.com/char518/charl" target="_blank" rel="noopener noreferrer">
+              <div class="orbit-card-art"><span>⌘</span><strong>CHARL</strong><div class="art-pills"><i>Calendar</i><i>Clipboard</i><i>Screenshot</i></div></div>
+              <div class="orbit-card-meta"><span>03 / 04</span><span>SWIFT</span></div>
+              <h3>charl</h3><p>Native macOS menu-bar toolbox</p><span class="orbit-open-link">OPEN PROJECT ↗</span>
+            </a>
+            <a class="orbit-card orbit-rpc" data-orbit-card href="https://github.com/char518/charlrpc" target="_blank" rel="noopener noreferrer">
+              <div class="orbit-card-art"><span>JAVA</span><strong>RPC</strong><div class="art-nodes"><i>CLIENT</i><b>→</b><i>SERVER</i></div></div>
+              <div class="orbit-card-meta"><span>04 / 04</span><span>NETWORK</span></div>
+              <h3>charlrpc</h3><p>Lightweight Java RPC framework</p><span class="orbit-open-link">OPEN PROJECT ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <footer class="orbit-footer">
+          <p><span>04</span> PROJECTS / BUILT TO BE USEFUL</p>
+          <div class="orbit-pagination"><button id="orbit-prev" type="button" aria-label="旋转到上一个项目">←</button><span id="orbit-counter">01 / 04</span><button id="orbit-next" type="button" aria-label="旋转到下一个项目">→</button></div>
+          <p class="orbit-footer-tip">SCROLL TO CONTINUE · DRAG TO ROTATE</p>
+        </footer>
+      </div>
+    </section>
+
+    <section class="section projects-section shell" id="projects" data-section="projects" aria-labelledby="projects-title">
+      <div class="section-heading reveal">
         <p class="section-index">01 / SELECTED_WORK</p>
         <div>
-          <h2 id="projects-title">做过的东西，<br>比自我介绍更具体。</h2>
+          <h2 id="projects-title">不是仓库列表，<br>是四个正在生长的世界。</h2>
           <p>从数据库工具到 AI 学习资源，每个项目都从一个真实需求开始。</p>
         </div>
+        <a class="section-orbit magnetic" href="#universe"><span>BACK TO 3D INDEX</span><strong>回到项目宇宙 ↑</strong></a>
       </div>
 
       <div class="project-grid">
-        <article class="project-card project-card-wide">
+        <article class="project-card project-card-wide reveal" data-tilt-card>
           <span class="project-number" aria-hidden="true">01</span>
-          <div class="project-meta">
-            <span>P/01 · OPEN SOURCE</span>
-            <span class="project-language language-rust"><i aria-hidden="true"></i>Rust</span>
+          <div class="project-meta"><span>P/01 · OPEN SOURCE</span><span class="project-language language-rust"><i aria-hidden="true"></i>Rust</span></div>
+          <div class="project-visual luxbase-ui" aria-hidden="true">
+            <div class="mini-window-bar"><div><i></i><i></i><i></i></div><span>LuxBase / workspace</span><b>⌘ K</b></div>
+            <div class="db-layout">
+              <div class="db-sidebar"><span class="active">DB</span><span>SQL</span><span>AI</span><i></i><small>5<br>SOURCES</small></div>
+              <div class="db-main">
+                <div class="sql-line"><span>SELECT</span> * FROM possibilities <span>WHERE</span> useful = <b>true</b>;</div>
+                <div class="db-row db-head"><span>id</span><span>project</span><span>status</span></div>
+                <div class="db-row"><span>001</span><span>LuxBase</span><b>RUNNING</b></div>
+                <div class="db-row"><span>002</span><span>MCP Server</span><b>READY</b></div>
+                <div class="db-scan"></div>
+              </div>
+            </div>
           </div>
           <h3>LuxBase</h3>
           <p class="project-tagline">开源的数据库工作台</p>
           <p class="project-description">面向 macOS 的 Navicat 平替，支持 MySQL、PostgreSQL、SQLite、Redis 与 Elasticsearch，并内置 MCP Server，让 AI Agent 也能安全地操作数据库。</p>
-          <ul class="project-tags" aria-label="项目技术">
-            <li>macOS</li><li>Database</li><li>MCP Server</li>
-          </ul>
-          <div class="project-links">
-            <a href="https://github.com/char518/LuxBase" target="_blank" rel="noopener noreferrer">查看项目 <span aria-hidden="true">↗</span></a>
-          </div>
+          <ul class="project-tags" aria-label="项目技术"><li>macOS</li><li>Database</li><li>MCP Server</li></ul>
+          <div class="project-links"><a href="https://github.com/char518/LuxBase" target="_blank" rel="noopener noreferrer">查看项目 <span aria-hidden="true">↗</span></a></div>
         </article>
 
-        <article class="project-card">
+        <article class="project-card reveal" data-tilt-card>
           <span class="project-number" aria-hidden="true">02</span>
-          <div class="project-meta">
-            <span>P/02 · COURSE</span>
-            <span class="project-language language-python"><i aria-hidden="true"></i>Python</span>
+          <div class="project-meta"><span>P/02 · COURSE</span><span class="project-language language-python"><i aria-hidden="true"></i>Python</span></div>
+          <div class="project-visual course-ui" aria-hidden="true">
+            <div class="mini-window-bar"><div><i></i><i></i><i></i></div><span>agent.py</span><b>08H</b></div>
+            <div class="code-lines">
+              <p><i>01</i><span class="code-purple">from</span> fastapi <span class="code-purple">import</span> FastAPI</p>
+              <p><i>02</i><span class="code-purple">from</span> java_dev <span class="code-purple">import</span> Curiosity</p>
+              <p><i>03</i></p>
+              <p><i>04</i>app = FastAPI()</p>
+              <p><i>05</i>mind = Curiosity(<span class="code-green">"infinite"</span>)</p>
+              <p><i>06</i><span class="code-purple">await</span> mind.build(<span class="code-green">"AI"</span>)<span class="typing-block"></span></p>
+            </div>
+            <div class="course-progress"><span><i></i></span><b>JAVA → PYTHON → AI</b></div>
           </div>
           <h3>8 小时 Python 速成课</h3>
           <p class="project-tagline">为 Java 工程师设计的 AI 入门路径</p>
           <p class="project-description">用 Java 类比讲清 Python，以 FastAPI + LLM + RAG 完成实战。每段示例代码都经过实际运行验证。</p>
-          <ul class="project-tags" aria-label="项目技术">
-            <li>FastAPI</li><li>LLM</li><li>RAG</li>
-          </ul>
+          <ul class="project-tags" aria-label="项目技术"><li>FastAPI</li><li>LLM</li><li>RAG</li></ul>
           <div class="project-links">
             <a href="https://char518.github.io/python-1day-for-java-devs/" target="_blank" rel="noopener noreferrer">在线学习 <span aria-hidden="true">↗</span></a>
             <a class="project-link-secondary" href="https://github.com/char518/python-1day-for-java-devs" target="_blank" rel="noopener noreferrer">源代码 <span aria-hidden="true">↗</span></a>
           </div>
         </article>
 
-        <article class="project-card">
+        <article class="project-card reveal" data-tilt-card>
           <span class="project-number" aria-hidden="true">03</span>
-          <div class="project-meta">
-            <span>P/03 · DESKTOP APP</span>
-            <span class="project-language language-swift"><i aria-hidden="true"></i>Swift</span>
+          <div class="project-meta"><span>P/03 · DESKTOP APP</span><span class="project-language language-swift"><i aria-hidden="true"></i>Swift</span></div>
+          <div class="project-visual mac-ui" aria-hidden="true">
+            <div class="mac-menu"><strong>●</strong><span>charl</span><span>Calendar</span><span>Tools</span><b>10:08</b></div>
+            <div class="menu-popover">
+              <div class="popover-head"><span>YOUR MENU BAR TOOLBOX</span><b>⌘</b></div>
+              <div class="tool-row"><i>31</i><span>Perpetual Calendar<small>Lunar dates included</small></span><b>›</b></div>
+              <div class="tool-row"><i>↺</i><span>Clipboard History<small>Everything within reach</small></span><b>›</b></div>
+              <div class="tool-row"><i>⌗</i><span>Screenshot &amp; Pin<small>Capture without friction</small></span><b>›</b></div>
+            </div>
           </div>
           <h3>charl</h3>
           <p class="project-tagline">macOS 原生菜单栏工具箱</p>
           <p class="project-description">把万年历、农历、剪贴板历史、截图与贴图收进菜单栏。原生 SwiftUI，无 Electron、无遥测，轻巧而克制。</p>
-          <ul class="project-tags" aria-label="项目技术">
-            <li>SwiftUI</li><li>Menu Bar</li><li>No Telemetry</li>
-          </ul>
-          <div class="project-links">
-            <a href="https://github.com/char518/charl" target="_blank" rel="noopener noreferrer">查看项目 <span aria-hidden="true">↗</span></a>
-          </div>
+          <ul class="project-tags" aria-label="项目技术"><li>SwiftUI</li><li>Menu Bar</li><li>No Telemetry</li></ul>
+          <div class="project-links"><a href="https://github.com/char518/charl" target="_blank" rel="noopener noreferrer">查看项目 <span aria-hidden="true">↗</span></a></div>
         </article>
 
-        <article class="project-card project-card-wide">
+        <article class="project-card project-card-wide reveal" data-tilt-card>
           <span class="project-number" aria-hidden="true">04</span>
-          <div class="project-meta">
-            <span>P/04 · JAVA EXPERIMENT</span>
-            <span class="project-language language-java"><i aria-hidden="true"></i>Java</span>
+          <div class="project-meta"><span>P/04 · JAVA EXPERIMENT</span><span class="project-language language-java"><i aria-hidden="true"></i>Java</span></div>
+          <div class="project-visual rpc-ui" aria-hidden="true">
+            <div class="rpc-grid"></div>
+            <div class="rpc-node"><small>01 / CALLER</small><strong>CLIENT</strong><span>invoke(request)</span></div>
+            <div class="rpc-connection"><span>REQUEST</span><div><i></i><b></b></div><small>NETWORK / RPC</small></div>
+            <div class="rpc-node rpc-server"><small>02 / PROVIDER</small><strong>SERVER</strong><span>return(response)</span></div>
+            <div class="rpc-log"><span>200 OK</span> · 12ms · connection established</div>
           </div>
           <h3>charlrpc</h3>
           <p class="project-tagline">轻量级 RPC 调用框架实践</p>
           <p class="project-description">一个用 Java 编写的简单 RPC 调用框架。通过亲手实现远程调用的核心流程，把分布式系统中看似理所当然的能力拆开来看。</p>
-          <ul class="project-tags" aria-label="项目技术">
-            <li>RPC</li><li>Network</li><li>Distributed Systems</li>
-          </ul>
-          <div class="project-links">
-            <a href="https://github.com/char518/charlrpc" target="_blank" rel="noopener noreferrer">查看项目 <span aria-hidden="true">↗</span></a>
-          </div>
+          <ul class="project-tags" aria-label="项目技术"><li>RPC</li><li>Network</li><li>Distributed Systems</li></ul>
+          <div class="project-links"><a href="https://github.com/char518/charlrpc" target="_blank" rel="noopener noreferrer">查看项目 <span aria-hidden="true">↗</span></a></div>
         </article>
-      </div>
-
-      <div class="more-projects">
-        <a href="https://github.com/char518?tab=repositories" target="_blank" rel="noopener noreferrer">在 GitHub 浏览更多仓库 <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
-    <section class="section about-section" id="about" aria-labelledby="about-title">
+    <section class="section about-section" id="about" data-section="about" aria-labelledby="about-title">
+      <div class="about-watermark" aria-hidden="true">{ }</div>
       <div class="shell">
-        <div class="section-heading">
+        <div class="section-heading reveal">
           <p class="section-index">02 / PROFILE</p>
-          <div>
-            <h2 id="about-title">从 Java 后端，<br>到 AI 应用与开发工具。</h2>
-            <p>技术栈会变，可靠交付、持续学习和解决真实问题不会变。</p>
-          </div>
+          <div><h2 id="about-title">从 Java 后端，<br>到 AI 应用与开发工具。</h2><p>技术栈会变，可靠交付、持续学习和解决真实问题不会变。</p></div>
+          <p class="section-side-note">INPUT: CURIOSITY<br>OUTPUT: USEFUL THINGS</p>
         </div>
-
         <div class="about-grid">
-          <div class="about-copy">
+          <div class="about-copy reveal">
             <p class="about-lead">我喜欢把复杂问题拆开，再把它做成简单、可靠、能真正运行的东西。</p>
             <p>多年的 Java 后端与搜索系统经验，让我关注业务语义、系统边界和长期可维护性。现在，我也在研究 LLM、RAG 与 Agent，把后端工程能力带进 AI 应用开发。</p>
             <p>工作之外，我做桌面工具、写课程、整理踩坑经验。相比只收藏一个想法，我更愿意把它变成可运行、可验证、可分享的成果。</p>
             <ol class="principles">
-              <li><span>01</span><div><h3>工程优先</h3><p>能运行、能验证、能维护，拒绝只在演示里成立。</p></div></li>
-              <li><span>02</span><div><h3>持续学习</h3><p>把未知拆成可以动手的小实验，用结果校准理解。</p></div></li>
-              <li><span>03</span><div><h3>分享沉淀</h3><p>将经验做成工具与课程，让下一次出发少走一点弯路。</p></div></li>
+              <li><span>01</span><div><h3>工程优先</h3><p>能运行、能验证、能维护，拒绝只在演示里成立。</p></div><b aria-hidden="true">↗</b></li>
+              <li><span>02</span><div><h3>持续学习</h3><p>把未知拆成可以动手的小实验，用结果校准理解。</p></div><b aria-hidden="true">↗</b></li>
+              <li><span>03</span><div><h3>分享沉淀</h3><p>将经验做成工具与课程，让下一次出发少走一点弯路。</p></div><b aria-hidden="true">↗</b></li>
             </ol>
           </div>
-
-          <div class="terminal" aria-label="可交互的个人介绍终端">
-            <div class="terminal-bar">
-              <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-              <span>charlie — zsh</span>
-              <span>80 × 24</span>
-            </div>
+          <div class="terminal reveal" aria-label="可交互的个人介绍终端">
+            <div class="terminal-glow" aria-hidden="true"></div>
+            <div class="terminal-bar"><div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div><span>charlie — zsh</span><span>LIVE</span></div>
             <div class="terminal-output" id="terminal-output" role="log" aria-live="polite" aria-relevant="additions">
-              <p class="terminal-command">char518@dev ~ % whoami</p>
-              <p>Charlie Green</p>
-              <p class="terminal-muted">Java 后端工程师 · AI 应用探索者 · 独立开发者</p>
+              <p class="terminal-command">char518@dev ~ % whoami</p><p>Charlie Green</p><p class="terminal-muted">Java 后端工程师 · AI 应用探索者 · 独立开发者</p>
             </div>
             <form class="terminal-form" id="terminal-form">
-              <label class="sr-only" for="terminal-command">输入终端命令</label>
-              <span aria-hidden="true">~ %</span>
+              <label class="sr-only" for="terminal-command">输入终端命令</label><span aria-hidden="true">~ %</span>
               <input id="terminal-command" name="command" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="输入 help 查看命令">
             </form>
             <div class="terminal-shortcuts" aria-label="快捷命令">
-              <button type="button" data-command="whoami">whoami</button>
-              <button type="button" data-command="projects">projects</button>
-              <button type="button" data-command="stack">stack</button>
-              <button type="button" data-command="now">now</button>
-              <button type="button" data-command="contact">contact</button>
-              <button type="button" data-command="clear">clear</button>
+              <button type="button" data-command="whoami">whoami</button><button type="button" data-command="projects">projects</button><button type="button" data-command="stack">stack</button><button type="button" data-command="now">now</button><button type="button" data-command="contact">contact</button><button type="button" data-command="clear">clear</button>
             </div>
-            <p class="terminal-hint">TIP: 输入 help，或点击一个快捷命令。</p>
+            <p class="terminal-hint"><span>SYSTEM READY</span> TIP: 输入 help，或点击一个快捷命令。</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section contact-section shell" id="contact" aria-labelledby="contact-title">
-      <div class="contact-card">
+    <section class="section contact-section shell" id="contact" data-section="contact" aria-labelledby="contact-title">
+      <div class="contact-card reveal">
+        <div class="contact-rings" aria-hidden="true"><i></i><i></i><i></i></div>
         <span class="contact-symbol" aria-hidden="true">&lt;/&gt;</span>
         <p class="section-index">03 / SAY_HELLO</p>
         <h2 id="contact-title">有一个想法？<br><em>一起把它跑起来。</em></h2>
         <p>想聊 Java、AI 应用、独立开发，或者只是交换一个有趣的想法，都欢迎来 GitHub 找我。</p>
         <div class="contact-actions">
-          <a class="button button-primary" href="https://github.com/char518" target="_blank" rel="noopener noreferrer">github.com/char518 <span aria-hidden="true">↗</span></a>
-          <button class="button button-secondary" type="button" id="copy-github">复制 GitHub 地址</button>
+          <a class="button button-primary magnetic" href="https://github.com/char518" target="_blank" rel="noopener noreferrer">github.com/char518 <span aria-hidden="true">↗</span></a>
+          <button class="button button-secondary magnetic" type="button" id="copy-github">复制 GitHub 地址</button>
         </div>
         <p class="copy-status" id="copy-status" aria-live="polite"></p>
       </div>
@@ -251,10 +322,8 @@
 
   <footer class="site-footer shell">
     <p>© <span id="current-year">2026</span> Charlie Green. Built with curiosity.</p>
-    <div>
-      <a href="./archives/">旧博客归档</a>
-      <a href="#top">回到顶部 ↑</a>
-    </div>
+    <div><a href="./archives/">旧博客归档</a><a href="#top">回到顶部 ↑</a></div>
   </footer>
+
 </body>
 </html>

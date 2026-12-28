@@ -135,10 +135,17 @@ const FACE_DEMO = {
 const PATCH = {
   wink: { ParamEyeROpen: 0 },
   sleep: { ParamEyeLOpen: 0, ParamEyeROpen: 0 },
-  nom: { ParamO: 1, ParamMouthDown: 1 },
+  nom: { ParamO: 0.8, ParamMouthDown: 0.7 },
 };
 
 const TALK_SHAPES = ["ParamA", "ParamO", "ParamE", "ParamI", "ParamU"];
+
+/*
+ * One syllable lasts 165-255ms and roughly a third of the boundaries turn into a breath
+ * instead, which lands near three mouth openings per second. The previous version flipped a
+ * hard 1 every 90ms and rotated the shape every frame, so the mouth buzzed.
+ */
+const TALK = { min: 165, max: 255, pauseChance: 0.34, pauseMin: 130, pauseMax: 300 };
 const clamp = (value, min = 0, max = 100) => Math.min(max, Math.max(min, value));
 const pick = (list, avoid) => {
   const pool = list.length > 1 && avoid ? list.filter((line) => line !== avoid) : list;
@@ -152,7 +159,11 @@ let booted = false;
 let patches = [];
 let eyesClosed = false;
 let talkingUntil = 0;
-let talkStep = 0;
+let talkShape = -1;
+let talkStart = 0;
+let talkDur = 0;
+let talkAmp = 0;
+let talkNextAt = 0;
 let lastBubble = "";
 let lastReactAt = 0;
 let idleTimer = 0;
@@ -199,9 +210,11 @@ function say(text, ms = 4600) {
   if (!oml) return;
   lastBubble = text;
   oml.tipsMessage(text, ms, 5);
-  /* The mouth only moves while a line is on screen, so she never mouths thin air. */
-  talkingUntil = state.asleep ? 0 : performance.now() + Math.min(ms, 3200);
-  talkStep = 0;
+  /* The mouth only moves while a line is on screen, and only long enough to read it — a
+     4.6s bubble should not mean 3.2s of talking. */
+  talkShape = -1;
+  talkNextAt = 0;
+  talkingUntil = state.asleep ? 0 : performance.now() + Math.min(ms, 700 + String(text).length * 110);
 }
 
 function murmur() {
@@ -261,11 +274,11 @@ function react(kind, detail) {
       nudge("hop");
       motion();
       face("sparkle", 1700);
-      flash(PATCH.nom, 420);
+      flash(PATCH.nom, 300);
     } else {
       nudge("tilt");
       face("happy", 1600);
-      flash(PATCH.nom, 620);
+      flash(PATCH.nom, 430);
     }
     if (detail) say(`${detail.emoji} ${detail.line}（饱食 ${Math.round(state.satiety)}）`);
   }
@@ -382,6 +395,44 @@ function syncVisibility() {
   stageEl.classList.toggle("is-sleeping", Boolean(state.asleep));
 }
 
+/* Repeating the same viseme twice reads as a stutter instead of speech. */
+function nextShape() {
+  const next = Math.floor(Math.random() * TALK_SHAPES.length);
+  return next === talkShape ? (next + 1) % TALK_SHAPES.length : next;
+}
+
+/*
+ * Mouth shape for this frame, or null when she is between syllables. Each syllable rides a
+ * sine envelope so the mouth eases open and shut instead of snapping, and all five visemes
+ * are written because leaving the others alone lets the shipped mouth controller stack two
+ * shapes into one wide-open mess.
+ */
+function talkParams(now) {
+  if (now >= talkNextAt) {
+    if (now >= talkingUntil) {
+      talkShape = -1;
+      return null;
+    }
+    talkShape = Math.random() < TALK.pauseChance ? -1 : nextShape();
+    const span = TALK.min + Math.random() * (TALK.max - TALK.min);
+    if (talkShape < 0) {
+      talkNextAt = now + TALK.pauseMin + Math.random() * (TALK.pauseMax - TALK.pauseMin);
+      return null;
+    }
+    talkStart = now;
+    talkDur = span;
+    talkAmp = 0.45 + Math.random() * 0.3;
+    talkNextAt = now + span;
+  }
+  if (talkShape < 0) return null;
+  const open = Math.sin(Math.PI * Math.min(1, (now - talkStart) / talkDur)) * talkAmp;
+  const params = {};
+  TALK_SHAPES.forEach((id, index) => {
+    params[id] = index === talkShape ? open : 0;
+  });
+  return params;
+}
+
 /*
  * The library writes expressions and motions onto the model, then emits this event
  * immediately before Cubism evaluates the pose — so anything set here overrides the
@@ -392,15 +443,11 @@ function applyPatches() {
   if (!core || typeof core.setParameterValueById !== "function") return;
   const now = performance.now();
   patches = patches.filter((entry) => entry.until > now);
-  if (now < talkingUntil) {
-    if (now % 180 < 90) patches.push({ params: { [TALK_SHAPES[talkStep % TALK_SHAPES.length]]: 1 }, until: now + 20 });
-    talkStep += 1;
-  }
-  if (eyesClosed) patches.push({ params: PATCH.sleep, until: Infinity });
-  if (!patches.length) return;
-  for (const entry of patches) {
-    for (const [id, value] of Object.entries(entry.params)) core.setParameterValueById(id, value);
-  }
+  const merged = state.asleep ? {} : { ...(talkParams(now) || {}) };
+  /* A chomp or a wink outranks the talking shape; closed eyes outrank everything. */
+  for (const entry of patches) Object.assign(merged, entry.params);
+  if (eyesClosed) Object.assign(merged, PATCH.sleep);
+  for (const [id, value] of Object.entries(merged)) core.setParameterValueById(id, value);
 }
 
 function bootIdleLoop() {

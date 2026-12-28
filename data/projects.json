@@ -1,0 +1,128 @@
+{
+  "owner": "char518",
+  "stream": {
+    "exclude": ["char518.github.io", "charl-blog"],
+    "limit": 8
+  },
+  "featured": [
+    {
+      "repo": "LuxBase",
+      "title": "LuxBase",
+      "kind": "OPEN SOURCE",
+      "language": "Rust",
+      "art": "db",
+      "accent": "#c8f76d",
+      "tagline": "开源的数据库工作台",
+      "summary": "面向 macOS 的 Navicat 平替，支持 MySQL、PostgreSQL、SQLite、Redis 与 Elasticsearch，并内置 MCP Server，让 AI Agent 也能安全地操作数据库。",
+      "tags": ["macOS", "Database", "MCP Server"],
+      "orbit": { "kicker": "Lux", "mark": "BASE", "glyph": "DB", "note": "Open-source database workstation", "cta": "OPEN PROJECT ↗" },
+      "visual": {
+        "window": "LuxBase / workspace",
+        "sources": 5,
+        "rows": [["001", "LuxBase", "RUNNING"], ["002", "MCP Server", "READY"]]
+      },
+      "links": [{ "label": "查看项目", "url": "https://github.com/char518/LuxBase" }]
+    },
+    {
+      "repo": "charl-knowledge-workbench",
+      "title": "charl 知识工作台",
+      "kind": "AI AGENT",
+      "language": "Python",
+      "art": "rag",
+      "accent": "#78e4ce",
+      "tagline": "企业知识库 RAG Agent 工作台",
+      "summary": "FastAPI + LangGraph + Milvus + Vue3 的知识库问答系统：混合检索、证据门控、多轮问答与深度研究（Agentic RAG），并带上 RBAC 与文档密级保护。",
+      "tags": ["LangGraph", "Milvus", "Agentic RAG", "RBAC"],
+      "orbit": { "kicker": "RAG", "mark": "WORKBENCH", "note": "Enterprise knowledge agent", "cta": "OPEN PROJECT ↗" },
+      "visual": {
+        "window": "rag / agent.run",
+        "badge": "KB",
+        "query": "差旅报销的上限是多少？",
+        "chunks": [["财务制度 v3", 92], ["员工手册 §4.2", 71], ["FAQ 归档", 44]],
+        "answer": "上限 ¥800 / 晚，需附发票。",
+        "citations": "引用 [1][2]"
+      },
+      "links": [
+        { "label": "查看项目", "url": "https://github.com/char518/charl-knowledge-workbench" },
+        { "label": "README", "url": "https://github.com/char518/charl-knowledge-workbench#readme", "secondary": true }
+      ]
+    },
+    {
+      "repo": "python-1day-for-java-devs",
+      "title": "8 小时 Python 速成课",
+      "kind": "COURSE",
+      "language": "Python",
+      "art": "code",
+      "accent": "#9f91ff",
+      "tagline": "为 Java 工程师设计的 AI 入门路径",
+      "summary": "用 Java 类比讲清 Python，以 FastAPI + LLM + RAG 完成实战。每段示例代码都经过实际运行验证。",
+      "tags": ["FastAPI", "LLM", "RAG"],
+      "orbit": { "kicker": "08H", "mark": "PYTHON", "glyph": "</>", "note": "From Java backend to AI applications", "cta": "START LEARNING ↗" },
+      "visual": {
+        "window": "agent.py",
+        "badge": "08H",
+        "lines": [
+          "from fastapi import FastAPI",
+          "from java_dev import Curiosity",
+          "",
+          "app = FastAPI()",
+          "mind = Curiosity(\"infinite\")",
+          "await mind.build(\"AI\")"
+        ],
+        "orbitLines": ["Java → Python", "→ AI / RAG"],
+        "progress": "JAVA → PYTHON → AI"
+      },
+      "links": [
+        { "label": "在线学习", "url": "https://char518.github.io/python-1day-for-java-devs/" },
+        { "label": "源代码", "url": "https://github.com/char518/python-1day-for-java-devs", "secondary": true }
+      ]
+    },
+    {
+      "repo": "charl",
+      "title": "charl",
+      "kind": "DESKTOP APP",
+      "language": "Swift",
+      "art": "menubar",
+      "accent": "#68a9df",
+      "tagline": "macOS 原生菜单栏工具箱",
+      "summary": "把万年历、农历、剪贴板历史、截图与贴图收进菜单栏。原生 SwiftUI，无 Electron、无遥测，轻巧而克制。",
+      "tags": ["SwiftUI", "Menu Bar", "No Telemetry"],
+      "orbit": { "kicker": "⌘", "mark": "CHARL", "pills": ["Calendar", "Clipboard", "Screenshot"], "note": "Native macOS menu-bar toolbox", "cta": "OPEN PROJECT ↗" },
+      "visual": {
+        "app": "charl",
+        "menuTab": "Calendar",
+        "clock": "10:08",
+        "popoverLabel": "YOUR MENU BAR TOOLBOX",
+        "tools": [
+          ["31", "Perpetual Calendar", "Lunar dates included"],
+          ["↺", "Clipboard History", "Everything within reach"],
+          ["⌗", "Screenshot & Pin", "Capture without friction"]
+        ]
+      },
+      "links": [{ "label": "查看项目", "url": "https://github.com/char518/charl" }]
+    },
+    {
+      "repo": "charlrpc",
+      "title": "charlrpc",
+      "kind": "JAVA EXPERIMENT",
+      "language": "Java",
+      "art": "rpc",
+      "accent": "#f19a79",
+      "tagline": "轻量级 RPC 调用框架实践",
+      "summary": "一个用 Java 编写的简单 RPC 调用框架。通过亲手实现远程调用的核心流程，把分布式系统中看似理所当然的能力拆开来看。",
+      "tags": ["RPC", "Network", "Distributed Systems"],
+      "orbit": { "kicker": "JAVA", "mark": "RPC", "note": "Lightweight Java RPC framework", "cta": "OPEN PROJECT ↗" },
+      "visual": {
+        "caller": "CLIENT",
+        "server": "SERVER",
+        "callerCode": "invoke(request)",
+        "serverCode": "return(response)",
+        "link": "REQUEST",
+        "linkNote": "NETWORK / RPC",
+        "logStatus": "200 OK",
+        "logNote": "12ms · connection established"
+      },
+      "links": [{ "label": "查看项目", "url": "https://github.com/char518/charlrpc" }]
+    }
+  ]
+}

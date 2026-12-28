@@ -108,11 +108,10 @@ if (finePointer.matches && !reducedMotion.matches) {
   }, { passive: true });
 }
 
-const revealItems = document.querySelectorAll(".reveal");
-if (reducedMotion.matches || !("IntersectionObserver" in window)) {
-  revealItems.forEach((item) => item.classList.add("is-visible"));
-} else {
-  const revealObserver = new IntersectionObserver((entries, observer) => {
+/* ---------- reveal / tilt / magnetic (re-runnable for injected markup) ---------- */
+let revealObserver = null;
+if (!reducedMotion.matches && "IntersectionObserver" in window) {
+  revealObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
         entry.target.classList.add("is-visible");
@@ -120,8 +119,17 @@ if (reducedMotion.matches || !("IntersectionObserver" in window)) {
       }
     });
   }, { threshold: 0.12, rootMargin: "0px 0px -7% 0px" });
-  revealItems.forEach((item) => revealObserver.observe(item));
 }
+
+function activateReveals(scope = document) {
+  const items = [...scope.querySelectorAll(".reveal:not(.is-visible)")];
+  if (!revealObserver) {
+    items.forEach((item) => item.classList.add("is-visible"));
+    return;
+  }
+  items.forEach((item) => revealObserver.observe(item));
+}
+activateReveals();
 
 const sectionObserver = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
@@ -186,10 +194,12 @@ function bindTilt(element, intensity) {
 }
 
 document.querySelectorAll("[data-tilt]").forEach((element) => bindTilt(element, 11));
-document.querySelectorAll("[data-tilt-card]").forEach((element) => bindTilt(element, 4));
 
-if (finePointer.matches && !reducedMotion.matches) {
-  document.querySelectorAll(".magnetic").forEach((element) => {
+function bindCardInteractions(scope = document) {
+  scope.querySelectorAll("[data-tilt-card]").forEach((element) => bindTilt(element, 4));
+  if (!(finePointer.matches && !reducedMotion.matches)) return;
+  scope.querySelectorAll(".magnetic:not([data-magnetic-bound])").forEach((element) => {
+    element.dataset.magneticBound = "true";
     element.addEventListener("pointermove", (event) => {
       const rect = element.getBoundingClientRect();
       const x = event.clientX - rect.left - rect.width / 2;
@@ -201,6 +211,7 @@ if (finePointer.matches && !reducedMotion.matches) {
     });
   });
 }
+bindCardInteractions();
 
 const canvas = document.querySelector("#hero-canvas");
 const hero = document.querySelector(".hero");
@@ -322,17 +333,425 @@ if (canvas && hero) {
   resizeCanvas();
 }
 
+/* ---------- project data ---------- */
+const OWNER_FALLBACK = "char518";
+const MANIFEST_URL = new URL("../data/projects.json", document.baseURI).href;
+const REPOS_CACHE_KEY = "char518.repos.v1";
+const REPOS_TTL = 30 * 60 * 1000;
+const LANG_COLORS = {
+  rust: "#dea584",
+  python: "#3572A5",
+  swift: "#F05138",
+  java: "#B07219",
+  javascript: "#f1e05a",
+  typescript: "#3178c6",
+  vue: "#41B883",
+  go: "#00ADD8",
+  "c++": "#f34b7d",
+  cpp: "#f34b7d",
+  shell: "#89e051",
+  html: "#e34c26",
+  kotlin: "#A97BFF",
+};
+
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+}[ch]));
+const pad2 = (value) => String(value).padStart(2, "0");
+const langSlug = (language) => String(language || "").toLowerCase().replace(/[^a-z+#]/g, "");
+const langColor = (language) => LANG_COLORS[langSlug(language)] || "var(--accent)";
+
+function relativeDay(iso) {
+  if (!iso) return "";
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return "";
+  const days = Math.floor((Date.now() - then) / 86400000);
+  if (days <= 0) return "今天更新";
+  if (days === 1) return "昨天更新";
+  if (days < 30) return `${days} 天前更新`;
+  if (days < 365) return `${Math.floor(days / 30)} 个月前更新`;
+  return `${Math.floor(days / 365)} 年前更新`;
+}
+
+async function fetchJson(url, { timeout = 9000 } = {}) {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeout);
+  try {
+    const response = await fetch(url, { signal: controller.signal, headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error(`${url} -> HTTP ${response.status}`);
+    return await response.json();
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+function readReposCache() {
+  try {
+    const raw = window.sessionStorage.getItem(REPOS_CACHE_KEY);
+    if (!raw) return null;
+    const cached = JSON.parse(raw);
+    if (!cached || !Array.isArray(cached.data)) return null;
+    if (Date.now() - cached.at > REPOS_TTL) return null;
+    return cached;
+  } catch {
+    return null;
+  }
+}
+
+function writeReposCache(owner, data) {
+  try {
+    window.sessionStorage.setItem(REPOS_CACHE_KEY, JSON.stringify({ owner, at: Date.now(), data }));
+  } catch {
+    /* storage may be unavailable in private mode */
+  }
+}
+
+async function fetchRepos(owner) {
+  const cached = readReposCache();
+  if (cached && cached.owner === owner) return cached.data;
+  const data = await fetchJson(`https://api.github.com/users/${encodeURIComponent(owner)}/repos?per_page=100&sort=pushed`);
+  writeReposCache(owner, data);
+  return data;
+}
+
+function normalizeRepos(repos, exclude) {
+  const skip = new Set(exclude.map((name) => name.toLowerCase()));
+  return repos.filter((repo) => repo && !repo.fork && !skip.has(String(repo.name).toLowerCase()));
+}
+
+/* ---------- card templates ---------- */
+function windowBar(label, badge) {
+  return `<div class="mini-window-bar"><div><i></i><i></i><i></i></div><span>${esc(label)}</span><b>${esc(badge || "⌘ K")}</b></div>`;
+}
+
+function highlightCode(line) {
+  const keywords = /\b(from|import|await|def|return|class|async|const|let|func)\b/g;
+  return esc(line)
+    .replace(/(&quot;[^&]*?&quot;)/g, '<span class="code-green">$1</span>')
+    .replace(keywords, '<span class="code-purple">$1</span>');
+}
+
+const DEFAULT_CODE = [
+  "from fastapi import FastAPI",
+  "from java_dev import Curiosity",
+  "",
+  "app = FastAPI()",
+  'mind = Curiosity("infinite")',
+  'await mind.build("AI")',
+];
+
+function visualHtml(project) {
+  const visual = project.visual || {};
+  const label = visual.window || `${String(project.title || "project").toLowerCase()} / workspace`;
+
+  if (project.art === "db") {
+    const rows = visual.rows || [["001", project.title || "project", "RUNNING"], ["002", "SCHEMA", "READY"]];
+    return `<div class="project-visual" aria-hidden="true">
+      ${windowBar(label, visual.badge)}
+      <div class="db-layout">
+        <div class="db-sidebar"><span class="active">DB</span><span>SQL</span><span>AI</span><i></i><small>${esc(visual.sources || rows.length)}<br>SOURCES</small></div>
+        <div class="db-main">
+          <div class="sql-line"><span>SELECT</span> * FROM possibilities <span>WHERE</span> useful = <b>true</b>;</div>
+          <div class="db-row db-head"><span>id</span><span>project</span><span>status</span></div>
+          ${rows.map((row) => `<div class="db-row"><span>${esc(row[0])}</span><span>${esc(row[1])}</span><b>${esc(row[2])}</b></div>`).join("")}
+          <div class="db-scan"></div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if (project.art === "code") {
+    const lines = visual.lines || DEFAULT_CODE;
+    return `<div class="project-visual" aria-hidden="true">
+      ${windowBar(label, visual.badge || "08H")}
+      <div class="code-lines">
+        ${lines.map((line, index) => `<p><i>${pad2(index + 1)}</i>${highlightCode(line) || "&nbsp;"}${index === lines.length - 1 ? '<span class="typing-block"></span>' : ""}</p>`).join("")}
+      </div>
+      <div class="course-progress"><span><i></i></span><b>${esc(visual.progress || "JAVA → PYTHON → AI")}</b></div>
+    </div>`;
+  }
+
+  if (project.art === "menubar") {
+    const tools = visual.tools || (project.tags || []).slice(0, 3).map((tag) => ["⌘", tag, ""]);
+    return `<div class="project-visual mac-ui" aria-hidden="true">
+      <div class="mac-menu"><strong>●</strong><span>${esc(visual.app || project.title || "app")}</span><span>${esc(visual.menuTab || (tools[0] ? tools[0][1] : "Tools"))}</span><b>${esc(visual.clock || "10:08")}</b></div>
+      <div class="menu-popover">
+        <div class="popover-head"><span>${esc(visual.popoverLabel || "YOUR MENU BAR TOOLBOX")}</span><b>⌘</b></div>
+        ${tools.map((tool) => `<div class="tool-row"><i>${esc(tool[0])}</i><span>${esc(tool[1])}${tool[2] ? `<small>${esc(tool[2])}</small>` : ""}</span><b>›</b></div>`).join("")}
+      </div>
+    </div>`;
+  }
+
+  if (project.art === "rpc") {
+    return `<div class="project-visual rpc-ui" aria-hidden="true">
+      <div class="rpc-grid"></div>
+      <div class="rpc-node"><small>01 / CALLER</small><strong>${esc(visual.caller || "CLIENT")}</strong><span>${esc(visual.callerCode || "invoke(request)")}</span></div>
+      <div class="rpc-connection"><span>${esc(visual.link || "REQUEST")}</span><div><i></i><b></b></div><small>${esc(visual.linkNote || "NETWORK / RPC")}</small></div>
+      <div class="rpc-node rpc-server"><small>02 / PROVIDER</small><strong>${esc(visual.server || "SERVER")}</strong><span>${esc(visual.serverCode || "return(response)")}</span></div>
+      <div class="rpc-log"><span>${esc(visual.logStatus || "200 OK")}</span> · ${esc(visual.logNote || "12ms · connection established")}</div>
+    </div>`;
+  }
+
+  if (project.art === "rag") {
+    const chunks = visual.chunks || [["retriever", 90], ["reranker", 70], ["citation", 50]];
+    return `<div class="project-visual rag-ui" aria-hidden="true">
+      ${windowBar(label, visual.badge || "RAG")}
+      <div class="rag-body">
+        <p class="rag-query"><i>Q</i>${esc(visual.query || "检索一个问题")}</p>
+        <div class="rag-chunks">
+          ${chunks.map((chunk) => `<div class="rag-chunk"><span>${esc(chunk[0])}</span><b style="--rel:${clamp(Number(chunk[1]) || 0, 0, 100)}%"></b><em>${esc(chunk[1])}</em></div>`).join("")}
+        </div>
+        <p class="rag-answer"><i>A</i>${esc(visual.answer || "带引用的答案")}<small>${esc(visual.citations || "引用 [1][2]")}</small></p>
+      </div>
+    </div>`;
+  }
+
+  const glyph = String(project.title || "REPO").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "RE";
+  return `<div class="project-visual generic-ui" aria-hidden="true">
+    ${windowBar(label, visual.badge || esc(project.language || "REPO"))}
+    <div class="generic-body"><span class="generic-mark">${esc(glyph)}</span><div class="art-grid"></div></div>
+  </div>`;
+}
+
+function cardSize(index, total) {
+  if (total % 2 === 1 && index === total - 1) return "project-card-full";
+  const wideFirst = Math.floor(index / 2) % 2 === 0;
+  return (index % 2 === 0) === wideFirst ? "project-card-wide" : "";
+}
+
+function linksHtml(project) {
+  const links = project.links && project.links.length
+    ? project.links
+    : [{ label: "查看项目", url: `https://github.com/${project.owner || OWNER_FALLBACK}/${project.repo}` }];
+  return `<div class="project-links">${links.map((link) => `<a${link.secondary ? ' class="project-link-secondary"' : ""} href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.label)} <span aria-hidden="true">↗</span></a>`).join("")}</div>`;
+}
+
+function gridCardHtml(project, index, total) {
+  const tags = project.tags && project.tags.length
+    ? `<ul class="project-tags" aria-label="项目技术">${project.tags.map((tag) => `<li>${esc(tag)}</li>`).join("")}</ul>`
+    : "";
+  const language = project.language
+    ? `<span class="project-language language-${esc(langSlug(project.language))}" style="--lang-color:${esc(langColor(project.language))}"><i aria-hidden="true"></i>${esc(project.language)}</span>`
+    : "";
+  return `<article class="project-card ${cardSize(index, total)} reveal" data-tilt-card>
+    <span class="project-number" aria-hidden="true">${pad2(index + 1)}</span>
+    <div class="project-meta"><span>P/${pad2(index + 1)} · ${esc(project.kind || "PROJECT")}</span><span class="project-meta-right"><span class="project-stars" data-stars="${esc(project.repo || project.title)}" hidden></span>${language}</span></div>
+    ${visualHtml(project)}
+    <h3>${esc(project.title)}</h3>
+    ${project.tagline ? `<p class="project-tagline">${esc(project.tagline)}</p>` : ""}
+    ${project.summary ? `<p class="project-description">${esc(project.summary)}</p>` : ""}
+    ${tags}
+    ${linksHtml(project)}
+  </article>`;
+}
+
+function orbitArtHtml(project) {
+  const visual = project.visual || {};
+  if (project.art === "code") {
+    return `<div class="art-code">${(visual.orbitLines || ["Java → Python", "→ AI / RAG"]).map((line) => esc(line)).join("<br>")}</div>`;
+  }
+  if (project.art === "menubar") {
+    const pills = (project.orbit && project.orbit.pills) || (project.tags || ["Toolbox"]).slice(0, 3);
+    return `<div class="art-pills">${pills.map((pill) => `<i>${esc(pill)}</i>`).join("")}</div>`;
+  }
+  if (project.art === "rpc") {
+    return `<div class="art-nodes"><i>${esc(visual.caller || "CLIENT")}</i><b>→</b><i>${esc(visual.server || "SERVER")}</i></div>`;
+  }
+  if (project.art === "rag") {
+    const chunks = (visual.chunks || [["retriever", 90], ["reranker", 70]]).slice(0, 3);
+    return `<div class="art-rag">${chunks.map((chunk) => `<i style="--rel:${clamp(Number(chunk[1]) || 0, 0, 100)}%"><b>${esc(chunk[0])}</b></i>`).join("")}</div>`;
+  }
+  return '<div class="art-grid"></div>';
+}
+
+function orbitCardHtml(project, index, total) {
+  const orbit = project.orbit || {};
+  const url = (project.links && project.links[0] && project.links[0].url) || `https://github.com/${project.owner || OWNER_FALLBACK}/${project.repo}`;
+  const accent = project.accent || "var(--accent)";
+  const mark = orbit.mark || String(project.title || "PROJECT").toUpperCase().slice(0, 10);
+  return `<a class="orbit-card" data-orbit-card style="--card-accent:${esc(accent)}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">
+    <div class="orbit-card-art"><span>${esc(orbit.kicker || project.language || "P")}</span><strong${mark.length > 8 ? ' class="is-tight"' : ""}>${esc(mark)}</strong>${orbitArtHtml(project)}${orbit.glyph ? `<i>${esc(orbit.glyph)}</i>` : ""}</div>
+    <div class="orbit-card-meta"><span>${pad2(index + 1)} / ${pad2(total)}</span><span>${esc(project.kind || "PROJECT")}</span></div>
+    <h3>${esc(project.title)}</h3><p>${esc(orbit.note || project.tagline || "")}</p>
+    <span class="orbit-open-link">${esc(orbit.cta || "OPEN PROJECT ↗")}</span>
+  </a>`;
+}
+
+function featuredFromRepos(repos) {
+  return repos
+    .filter((repo) => repo.pushed_at && (repo.stargazers_count > 0 || repo.description))
+    .slice(0, 4)
+    .map((repo) => ({
+      repo: repo.name,
+      title: repo.name,
+      kind: "PROJECT",
+      language: repo.language,
+      accent: langColor(repo.language),
+      art: "generic",
+      summary: repo.description,
+      orbit: { kicker: (repo.language || "REPO").toUpperCase(), mark: repo.name.toUpperCase().slice(0, 10), cta: "OPEN PROJECT ↗" },
+      links: [{ label: "查看项目", url: repo.html_url }],
+    }));
+}
+
+/* ---------- rendering ---------- */
+const orbitHost = document.querySelector("#orbit-cards");
+const orbitLoading = document.querySelector("#orbit-loading");
+const gridHost = document.querySelector("#project-grid");
+const gridLoading = document.querySelector("#grid-loading");
+const featuredCount = document.querySelector("#featured-count");
+const orbitTotal = document.querySelector("#orbit-total");
+const repoList = document.querySelector("#repo-list");
+const repoCount = document.querySelector("#repo-count");
+const repoNote = document.querySelector("#repo-note");
+const repoStream = document.querySelector("#repo-stream");
+
+function renderFeatured(projects) {
+  if (!projects.length) return;
+  if (orbitLoading) orbitLoading.hidden = true;
+  if (gridLoading) gridLoading.hidden = true;
+  orbitHost.insertAdjacentHTML("beforeend", projects.map((project, index) => orbitCardHtml(project, index, projects.length)).join(""));
+  gridHost.insertAdjacentHTML("beforeend", projects.map((project, index) => gridCardHtml(project, index, projects.length)).join(""));
+  if (featuredCount) featuredCount.textContent = String(projects.length);
+  if (orbitTotal) orbitTotal.textContent = pad2(projects.length);
+  activateReveals(gridHost);
+  bindCardInteractions(gridHost);
+  initOrbit();
+  updateScrollEffects();
+}
+
+function renderFeaturedUnavailable() {
+  if (orbitLoading) orbitLoading.textContent = "PROJECT INDEX OFFLINE";
+  if (gridLoading) {
+    gridLoading.className = "grid-loading is-error";
+    gridLoading.innerHTML = '项目清单暂时读不出来。<a href="https://github.com/char518" target="_blank" rel="noopener noreferrer">去 GitHub 看全部仓库 ↗</a>';
+  }
+}
+
+function renderRepoStream(owner, repos, featuredNames) {
+  const limit = 8;
+  const known = new Set(featuredNames);
+  const rest = repos.filter((repo) => !known.has(String(repo.name).toLowerCase()));
+  const ordered = rest
+    .slice()
+    .sort((a, b) => (b.stargazers_count - a.stargazers_count) || new Date(b.pushed_at) - new Date(a.pushed_at));
+  const shown = ordered.slice(0, limit);
+
+  repoCount.textContent = `${repos.length} 个公开仓库`;
+  if (!shown.length) {
+    repoStream.hidden = true;
+    return;
+  }
+  repoList.innerHTML = shown.map((repo) => repoItemHtml(repo)).join("");
+  repoNote.textContent = `共 ${repos.length} 个公开仓库，这里按 star 与更新时间取前 ${shown.length} 个${ordered.length > shown.length ? "；其余在 GitHub" : ""}。`;
+
+  const stats = new Map(repos.map((repo) => [String(repo.name).toLowerCase(), repo]));
+  document.querySelectorAll("[data-stars]").forEach((node) => {
+    const repo = stats.get(node.dataset.stars.toLowerCase());
+    if (!repo) return;
+    const parts = [];
+    if (repo.stargazers_count) parts.push(`★ ${repo.stargazers_count}`);
+    const updated = relativeDay(repo.pushed_at);
+    if (updated) parts.push(updated);
+    if (parts.length) {
+      node.textContent = parts.join(" · ");
+      node.hidden = false;
+    }
+  });
+}
+
+function repoItemHtml(repo) {
+  const updated = relativeDay(repo.pushed_at);
+  const language = repo.language
+    ? `<span class="repo-lang" style="--lang-color:${esc(langColor(repo.language))}"><i aria-hidden="true"></i>${esc(repo.language)}</span>`
+    : "";
+  return `<li><a class="repo-item" href="${esc(repo.html_url)}" target="_blank" rel="noopener noreferrer">
+    <span class="repo-item-top"><span class="repo-name">${esc(repo.name)}</span>${repo.stargazers_count ? `<span class="repo-star">★ ${repo.stargazers_count}</span>` : ""}</span>
+    <p class="repo-desc">${esc(repo.description || "（这个仓库还没有写简介）")}</p>
+    <span class="repo-item-meta">${language}${updated ? `<span class="repo-updated">${esc(updated)}</span>` : ""}</span>
+  </a></li>`;
+}
+
+function renderRepoSkeletons() {
+  repoList.innerHTML = Array.from({ length: 4 }, () => '<li class="repo-item is-skeleton" aria-hidden="true"><span></span><p></p><p></p></li>').join("");
+}
+
+function renderRepoOffline() {
+  repoStream.classList.add("is-offline");
+  repoCount.textContent = "GITHUB 暂时不可达";
+  repoList.innerHTML = '<li class="repo-offline">连不上 GitHub API（可能是访问频率用完了）。<a href="https://github.com/char518?tab=repositories" target="_blank" rel="noopener noreferrer">直接看 GitHub ↗</a></li>';
+  repoNote.hidden = true;
+}
+
+async function bootProjects() {
+  renderRepoSkeletons();
+  let config = null;
+  try {
+    config = await fetchJson(MANIFEST_URL);
+    if (!config || !Array.isArray(config.featured) || !config.featured.length) throw new Error("projects.json has no featured list");
+  } catch (error) {
+    console.warn("[projects] manifest failed:", error);
+  }
+
+  let repos = [];
+  let reposOk = false;
+  try {
+    repos = normalizeRepos(await fetchRepos((config && config.owner) || OWNER_FALLBACK), (config && config.stream && config.stream.exclude) || ["char518.github.io"]);
+    reposOk = true;
+  } catch (error) {
+    console.warn("[projects] github api failed:", error);
+  }
+
+  if (!config) {
+    if (!reposOk) {
+      renderFeaturedUnavailable();
+      renderRepoOffline();
+      return;
+    }
+    const derived = featuredFromRepos(repos);
+    renderFeatured(derived);
+    syncTerminalCommands(derived);
+    renderRepoStream((config && config.owner) || OWNER_FALLBACK, repos, derived.map((project) => String(project.repo).toLowerCase()));
+    return;
+  }
+
+  renderFeatured(config.featured);
+  syncTerminalCommands(config.featured);
+  if (reposOk) {
+    renderRepoStream(config.owner || OWNER_FALLBACK, repos, config.featured.map((project) => String(project.repo).toLowerCase()));
+  } else {
+    renderRepoOffline();
+  }
+}
+
+/* ---------- terminal ---------- */
 const output = document.querySelector("#terminal-output");
 const form = document.querySelector("#terminal-form");
 const input = document.querySelector("#terminal-command");
 const commands = {
-  help: "可用命令：whoami · projects · stack · now · contact · clear",
+  help: "可用命令：whoami · projects · repos · stack · now · contact · pet · feed · clear",
   whoami: "Charlie Green\nJava 后端工程师，正在探索 AI 应用与独立开发。",
-  projects: "LuxBase — 开源数据库工作台\npython-1day-for-java-devs — 8 小时 Python 速成课\ncharl — macOS 菜单栏工具箱\ncharlrpc — Java RPC 实践",
+  projects: "LuxBase · charl 知识工作台 · 8 小时 Python 速成课 · charl · charlrpc",
+  repos: "正在从 GitHub 读取……",
   stack: "Java · Spring · Python · LLM · RAG · Rust · SwiftUI",
   now: "把工程经验带进 AI 应用；做真正好用的工具；持续分享可复现的知识。",
   contact: "GitHub: https://github.com/char518",
+  pet: (args) => petCommand(args),
+  feed: (args) => petCommand(["feed", ...args]),
 };
+
+function petCommand(args) {
+  if (!window.Pet) return "桌宠还在路上：pet.js 没有加载。";
+  if (!window.Pet.available && window.Pet.reason !== "loading") {
+    return `桌宠这次没能醒来：${window.Pet.reason}\nLive2D 的库和模型都从 CDN 加载，离线或被墙时她会缺席。`;
+  }
+  return window.Pet.run(args);
+}
+
+function syncTerminalCommands(projects) {
+  commands.projects = projects.map((project, index) => `${project.title} — ${project.tagline || project.summary || "see GitHub"}`).join("\n");
+  commands.repos = `${projects.length} 个精选项目，完整列表见首页底部「LIVE FROM GITHUB」或 github.com/${OWNER_FALLBACK}`;
+}
 
 function printLine(text, className = "") {
   const line = document.createElement("p");
@@ -343,49 +762,58 @@ function printLine(text, className = "") {
 }
 
 function runCommand(rawCommand) {
-  const command = rawCommand.trim().toLowerCase();
+  const parts = rawCommand.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const command = parts[0];
   if (!command) return;
   if (command === "clear") {
     output.replaceChildren();
     return;
   }
-  printLine(`char518@dev ~ % ${command}`, "terminal-command");
-  if (commands[command]) printLine(commands[command], command === "contact" ? "" : "terminal-muted");
+  printLine(`char518@dev ~ % ${rawCommand.trim()}`, "terminal-command");
+  const handler = commands[command];
+  if (typeof handler === "function") printLine(handler(parts.slice(1)), "terminal-muted");
+  else if (handler) printLine(handler, "terminal-muted");
   else printLine(`zsh: command not found: ${command}\n输入 help 查看可用命令。`, "terminal-muted");
+  window.Pet?.react?.("command", command);
 }
 
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  runCommand(input.value);
-  input.value = "";
-});
+if (form) {
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    runCommand(input.value);
+    input.value = "";
+  });
+}
 document.querySelectorAll("[data-command]").forEach((button) => {
   button.addEventListener("click", () => runCommand(button.dataset.command));
 });
 
 const copyButton = document.querySelector("#copy-github");
 const copyStatus = document.querySelector("#copy-status");
-copyButton.addEventListener("click", async () => {
-  const url = "https://github.com/char518";
-  try {
-    if (!navigator.clipboard) throw new Error("Clipboard API unavailable");
-    await navigator.clipboard.writeText(url);
-    copyButton.textContent = "已复制";
-    copyStatus.textContent = url;
-  } catch {
-    copyStatus.textContent = `请手动复制：${url}`;
-  }
-});
+if (copyButton) {
+  copyButton.addEventListener("click", async () => {
+    const url = "https://github.com/char518";
+    try {
+      if (!navigator.clipboard) throw new Error("Clipboard API unavailable");
+      await navigator.clipboard.writeText(url);
+      copyButton.textContent = "已复制";
+      copyStatus.textContent = url;
+    } catch {
+      copyStatus.textContent = `请手动复制：${url}`;
+    }
+  });
+}
 
 document.querySelector("#current-year").textContent = new Date().getFullYear();
 
+/* ---------- orbit ---------- */
 const orbitScene = document.querySelector("#orbit-scene");
 const universeSticky = document.querySelector(".universe-sticky");
-const orbitCards = [...document.querySelectorAll("[data-orbit-card]")];
 const orbitPause = document.querySelector("#orbit-pause");
 const orbitCounter = document.querySelector("#orbit-counter");
 const orbitCenter = document.querySelector(".orbit-center");
-const step = (Math.PI * 2) / orbitCards.length;
+let orbitCards = [];
+let step = 0;
 let rotation = 0;
 let targetRotation = 0;
 let orbitFrame = 0;
@@ -398,9 +826,12 @@ let suppressOrbitClick = false;
 let frontIndex = -1;
 let autoResumeAt = 0;
 let orbitMetrics = null;
+let orbitBound = false;
 
 function measureOrbit() {
+  if (!orbitCards.length) return;
   const rect = orbitScene.getBoundingClientRect();
+  if (rect.width < 1 || rect.height < 1) return;
   const compact = rect.width < 600;
   const radiusX = Math.min(rect.width * (compact ? 0.32 : 0.36), compact ? 310 : 900);
   const radiusY = Math.min(rect.height * (compact ? 0.14 : 0.17), compact ? 95 : 130);
@@ -427,7 +858,8 @@ function measureOrbit() {
   renderOrbit();
 
   const displayRotation = rotation - universeProgress * step;
-  const activeCard = orbitCards[frontIndex];
+  const activeCard = orbitCards[frontIndex] || orbitCards[0];
+  if (!activeCard) return;
   const activeDepth = (Math.cos(displayRotation + frontIndex * step) + 1) / 2;
   const activePerspective = 1200 / (1200 - activeDepth * 180);
   const currentBottom = activeCard.getBoundingClientRect().bottom;
@@ -441,7 +873,7 @@ function measureOrbit() {
 }
 
 function renderOrbit() {
-  if (!orbitMetrics) return;
+  if (!orbitMetrics || !orbitCards.length) return;
   const displayRotation = rotation - universeProgress * step;
   const { radiusX, radiusY, baseY, baseScale, depthScale, heightScale } = orbitMetrics;
 
@@ -505,36 +937,6 @@ function updatePauseControl() {
   orbitPause.querySelector("span:last-child").textContent = userPaused ? "继续旋转" : "暂停旋转";
 }
 
-if (reducedMotion.matches) {
-  orbitPause.disabled = true;
-  orbitPause.querySelector(".pause-icon").textContent = "—";
-  orbitPause.querySelector("span:last-child").textContent = "减少动态";
-} else {
-  updatePauseControl();
-}
-
-new IntersectionObserver(([entry]) => {
-  universeVisible = entry.isIntersecting;
-  const universeActive = entry.isIntersecting && entry.intersectionRatio >= 0.55;
-  document.body.classList.toggle("universe-active", universeActive);
-  document.querySelector(".site-header").inert = universeActive;
-  if (universeVisible) startOrbit();
-  else stopOrbit();
-}, { threshold: [0, 0.55, 0.8] }).observe(universeSticky);
-
-orbitPause.addEventListener("click", () => {
-  userPaused = !userPaused;
-  autoResumeAt = performance.now() + 500;
-  updatePauseControl();
-});
-orbitScene.addEventListener("pointerenter", () => {
-  if (finePointer.matches) hoverPaused = true;
-});
-orbitScene.addEventListener("pointerleave", () => {
-  hoverPaused = false;
-  autoResumeAt = performance.now() + 500;
-});
-
 function rotateOrbit(direction) {
   targetRotation += direction * step;
   autoResumeAt = performance.now() + 1800;
@@ -543,40 +945,7 @@ function rotateOrbit(direction) {
     renderOrbit();
   }
 }
-document.querySelector("#orbit-prev").addEventListener("click", () => rotateOrbit(1));
-document.querySelector("#orbit-next").addEventListener("click", () => rotateOrbit(-1));
 
-orbitScene.addEventListener("pointerdown", (event) => {
-  if (event.button !== 0) return;
-  dragState = {
-    x: event.clientX,
-    lastX: event.clientX,
-    lastTime: performance.now(),
-    velocity: 0,
-    rotation: targetRotation,
-    dragged: false,
-    pointerId: event.pointerId,
-  };
-});
-orbitScene.addEventListener("pointermove", (event) => {
-  if (!dragState) return;
-  const distance = event.clientX - dragState.x;
-  if (Math.abs(distance) > 5) dragState.dragged = true;
-  if (!dragState.dragged) return;
-  if (!orbitScene.hasPointerCapture(dragState.pointerId)) orbitScene.setPointerCapture(dragState.pointerId);
-  event.preventDefault();
-  orbitScene.classList.add("is-dragging");
-  const now = performance.now();
-  const elapsed = Math.max(8, now - dragState.lastTime);
-  dragState.velocity = (event.clientX - dragState.lastX) * 0.005 / elapsed;
-  dragState.lastX = event.clientX;
-  dragState.lastTime = now;
-  targetRotation = dragState.rotation + distance * 0.005;
-  if (reducedMotion.matches) {
-    rotation = targetRotation;
-    renderOrbit();
-  }
-});
 function finishOrbitDrag(event) {
   if (!dragState) return;
   if (dragState.dragged) {
@@ -595,21 +964,102 @@ function finishOrbitDrag(event) {
     suppressOrbitClick = false;
   }, 0);
 }
-orbitScene.addEventListener("pointerup", finishOrbitDrag);
-orbitScene.addEventListener("pointercancel", finishOrbitDrag);
-universeSticky.addEventListener("click", (event) => {
-  if (suppressOrbitClick) {
-    event.preventDefault();
-    event.stopPropagation();
-  }
-}, true);
 
+function initOrbit() {
+  orbitCards = [...document.querySelectorAll("[data-orbit-card]")];
+  if (!orbitCards.length) return;
+  step = (Math.PI * 2) / orbitCards.length;
+  frontIndex = -1;
+  orbitCounter.textContent = `01 / ${String(orbitCards.length).padStart(2, "0")}`;
+
+  if (reducedMotion.matches) {
+    orbitPause.disabled = true;
+    orbitPause.querySelector(".pause-icon").textContent = "—";
+    orbitPause.querySelector("span:last-child").textContent = "减少动态";
+  } else {
+    updatePauseControl();
+  }
+
+  if (!orbitBound) {
+    orbitBound = true;
+    new IntersectionObserver(([entry]) => {
+      universeVisible = entry.isIntersecting;
+      const universeActive = entry.isIntersecting && entry.intersectionRatio >= 0.55;
+      document.body.classList.toggle("universe-active", universeActive);
+      document.querySelector(".site-header").inert = universeActive;
+      if (universeVisible) startOrbit();
+      else stopOrbit();
+    }, { threshold: [0, 0.55, 0.8] }).observe(universeSticky);
+
+    orbitPause.addEventListener("click", () => {
+      userPaused = !userPaused;
+      autoResumeAt = performance.now() + 500;
+      updatePauseControl();
+    });
+    orbitScene.addEventListener("pointerenter", () => {
+      if (finePointer.matches) hoverPaused = true;
+    });
+    orbitScene.addEventListener("pointerleave", () => {
+      hoverPaused = false;
+      autoResumeAt = performance.now() + 500;
+    });
+    document.querySelector("#orbit-prev").addEventListener("click", () => rotateOrbit(1));
+    document.querySelector("#orbit-next").addEventListener("click", () => rotateOrbit(-1));
+
+    orbitScene.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      dragState = {
+        x: event.clientX,
+        lastX: event.clientX,
+        lastTime: performance.now(),
+        velocity: 0,
+        rotation: targetRotation,
+        dragged: false,
+        pointerId: event.pointerId,
+      };
+    });
+    orbitScene.addEventListener("pointermove", (event) => {
+      if (!dragState) return;
+      const distance = event.clientX - dragState.x;
+      if (Math.abs(distance) > 5) dragState.dragged = true;
+      if (!dragState.dragged) return;
+      if (!orbitScene.hasPointerCapture(dragState.pointerId)) orbitScene.setPointerCapture(dragState.pointerId);
+      event.preventDefault();
+      orbitScene.classList.add("is-dragging");
+      const now = performance.now();
+      const elapsed = Math.max(8, now - dragState.lastTime);
+      dragState.velocity = (event.clientX - dragState.lastX) * 0.005 / elapsed;
+      dragState.lastX = event.clientX;
+      dragState.lastTime = now;
+      targetRotation = dragState.rotation + distance * 0.005;
+      if (reducedMotion.matches) {
+        rotation = targetRotation;
+        renderOrbit();
+      }
+    });
+    orbitScene.addEventListener("pointerup", finishOrbitDrag);
+    orbitScene.addEventListener("pointercancel", finishOrbitDrag);
+    universeSticky.addEventListener("click", (event) => {
+      if (suppressOrbitClick) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }, true);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && universeVisible) startOrbit();
+    });
+  }
+
+  document.fonts.ready.then(() => measureOrbit());
+  measureOrbit();
+  startOrbit();
+}
+
+/* Registered before the data arrives so a viewport change during load still re-measures the ring. */
 new ResizeObserver(() => {
   measureOrbit();
   updateScrollEffects();
 }).observe(orbitScene);
-document.fonts.ready.then(measureOrbit);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && universeVisible) startOrbit();
-});
-measureOrbit();
+
+bootProjects();

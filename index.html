@@ -14,6 +14,7 @@
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <script>document.documentElement.classList.add('js');</script>
   <link rel="stylesheet" href="./assets/portfolio.css">
+  <link rel="stylesheet" href="./assets/pet.css">
   <script src="./assets/portfolio.js" defer></script>
   <title>Charlie Green — Creative Developer</title>
 </head>
@@ -139,31 +140,12 @@
             <span>CHARLIE GREEN · 2026</span>
           </div>
           <div class="orbit-cards" id="orbit-cards">
-            <a class="orbit-card orbit-luxbase" data-orbit-card href="https://github.com/char518/LuxBase" target="_blank" rel="noopener noreferrer">
-              <div class="orbit-card-art"><span>Lux</span><strong>BASE</strong><div class="art-grid"></div><i>DB</i></div>
-              <div class="orbit-card-meta"><span>01 / 04</span><span>RUST</span></div>
-              <h3>LuxBase</h3><p>Open-source database workstation</p><span class="orbit-open-link">OPEN PROJECT ↗</span>
-            </a>
-            <a class="orbit-card orbit-course" data-orbit-card href="https://char518.github.io/python-1day-for-java-devs/" target="_blank" rel="noopener noreferrer">
-              <div class="orbit-card-art"><span>08H</span><strong>PYTHON</strong><div class="art-code">Java → Python<br>→ AI / RAG</div><i>&lt;/&gt;</i></div>
-              <div class="orbit-card-meta"><span>02 / 04</span><span>COURSE</span></div>
-              <h3>8 小时 Python 速成课</h3><p>From Java backend to AI applications</p><span class="orbit-open-link">START LEARNING ↗</span>
-            </a>
-            <a class="orbit-card orbit-charl" data-orbit-card href="https://github.com/char518/charl" target="_blank" rel="noopener noreferrer">
-              <div class="orbit-card-art"><span>⌘</span><strong>CHARL</strong><div class="art-pills"><i>Calendar</i><i>Clipboard</i><i>Screenshot</i></div></div>
-              <div class="orbit-card-meta"><span>03 / 04</span><span>SWIFT</span></div>
-              <h3>charl</h3><p>Native macOS menu-bar toolbox</p><span class="orbit-open-link">OPEN PROJECT ↗</span>
-            </a>
-            <a class="orbit-card orbit-rpc" data-orbit-card href="https://github.com/char518/charlrpc" target="_blank" rel="noopener noreferrer">
-              <div class="orbit-card-art"><span>JAVA</span><strong>RPC</strong><div class="art-nodes"><i>CLIENT</i><b>→</b><i>SERVER</i></div></div>
-              <div class="orbit-card-meta"><span>04 / 04</span><span>NETWORK</span></div>
-              <h3>charlrpc</h3><p>Lightweight Java RPC framework</p><span class="orbit-open-link">OPEN PROJECT ↗</span>
-            </a>
+            <p class="orbit-loading" id="orbit-loading">LOADING PROJECT INDEX&hellip;</p>
           </div>
         </div>
 
         <footer class="orbit-footer">
-          <p><span>04</span> PROJECTS / BUILT TO BE USEFUL</p>
+          <p><span id="orbit-total">--</span> PROJECTS / BUILT TO BE USEFUL</p>
           <div class="orbit-pagination"><button id="orbit-prev" type="button" aria-label="旋转到上一个项目">←</button><span id="orbit-counter">01 / 04</span><button id="orbit-next" type="button" aria-label="旋转到下一个项目">→</button></div>
           <p class="orbit-footer-tip">SCROLL TO CONTINUE · DRAG TO ROTATE</p>
         </footer>
@@ -174,96 +156,23 @@
       <div class="section-heading reveal">
         <p class="section-index">01 / SELECTED_WORK</p>
         <div>
-          <h2 id="projects-title">不是仓库列表，<br>是四个正在生长的世界。</h2>
+          <h2 id="projects-title">不是仓库列表，<br>是 <em id="featured-count">几</em> 个正在生长的世界。</h2>
           <p>从数据库工具到 AI 学习资源，每个项目都从一个真实需求开始。</p>
         </div>
         <a class="section-orbit magnetic" href="#universe"><span>BACK TO 3D INDEX</span><strong>回到项目宇宙 ↑</strong></a>
       </div>
 
-      <div class="project-grid">
-        <article class="project-card project-card-wide reveal" data-tilt-card>
-          <span class="project-number" aria-hidden="true">01</span>
-          <div class="project-meta"><span>P/01 · OPEN SOURCE</span><span class="project-language language-rust"><i aria-hidden="true"></i>Rust</span></div>
-          <div class="project-visual luxbase-ui" aria-hidden="true">
-            <div class="mini-window-bar"><div><i></i><i></i><i></i></div><span>LuxBase / workspace</span><b>⌘ K</b></div>
-            <div class="db-layout">
-              <div class="db-sidebar"><span class="active">DB</span><span>SQL</span><span>AI</span><i></i><small>5<br>SOURCES</small></div>
-              <div class="db-main">
-                <div class="sql-line"><span>SELECT</span> * FROM possibilities <span>WHERE</span> useful = <b>true</b>;</div>
-                <div class="db-row db-head"><span>id</span><span>project</span><span>status</span></div>
-                <div class="db-row"><span>001</span><span>LuxBase</span><b>RUNNING</b></div>
-                <div class="db-row"><span>002</span><span>MCP Server</span><b>READY</b></div>
-                <div class="db-scan"></div>
-              </div>
-            </div>
-          </div>
-          <h3>LuxBase</h3>
-          <p class="project-tagline">开源的数据库工作台</p>
-          <p class="project-description">面向 macOS 的 Navicat 平替，支持 MySQL、PostgreSQL、SQLite、Redis 与 Elasticsearch，并内置 MCP Server，让 AI Agent 也能安全地操作数据库。</p>
-          <ul class="project-tags" aria-label="项目技术"><li>macOS</li><li>Database</li><li>MCP Server</li></ul>
-          <div class="project-links"><a href="https://github.com/char518/LuxBase" target="_blank" rel="noopener noreferrer">查看项目 <span aria-hidden="true">↗</span></a></div>
-        </article>
+      <div class="project-grid" id="project-grid">
+        <p class="grid-loading" id="grid-loading">LOADING SELECTED WORK&hellip;</p>
+      </div>
 
-        <article class="project-card reveal" data-tilt-card>
-          <span class="project-number" aria-hidden="true">02</span>
-          <div class="project-meta"><span>P/02 · COURSE</span><span class="project-language language-python"><i aria-hidden="true"></i>Python</span></div>
-          <div class="project-visual course-ui" aria-hidden="true">
-            <div class="mini-window-bar"><div><i></i><i></i><i></i></div><span>agent.py</span><b>08H</b></div>
-            <div class="code-lines">
-              <p><i>01</i><span class="code-purple">from</span> fastapi <span class="code-purple">import</span> FastAPI</p>
-              <p><i>02</i><span class="code-purple">from</span> java_dev <span class="code-purple">import</span> Curiosity</p>
-              <p><i>03</i></p>
-              <p><i>04</i>app = FastAPI()</p>
-              <p><i>05</i>mind = Curiosity(<span class="code-green">"infinite"</span>)</p>
-              <p><i>06</i><span class="code-purple">await</span> mind.build(<span class="code-green">"AI"</span>)<span class="typing-block"></span></p>
-            </div>
-            <div class="course-progress"><span><i></i></span><b>JAVA → PYTHON → AI</b></div>
-          </div>
-          <h3>8 小时 Python 速成课</h3>
-          <p class="project-tagline">为 Java 工程师设计的 AI 入门路径</p>
-          <p class="project-description">用 Java 类比讲清 Python，以 FastAPI + LLM + RAG 完成实战。每段示例代码都经过实际运行验证。</p>
-          <ul class="project-tags" aria-label="项目技术"><li>FastAPI</li><li>LLM</li><li>RAG</li></ul>
-          <div class="project-links">
-            <a href="https://char518.github.io/python-1day-for-java-devs/" target="_blank" rel="noopener noreferrer">在线学习 <span aria-hidden="true">↗</span></a>
-            <a class="project-link-secondary" href="https://github.com/char518/python-1day-for-java-devs" target="_blank" rel="noopener noreferrer">源代码 <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
-
-        <article class="project-card reveal" data-tilt-card>
-          <span class="project-number" aria-hidden="true">03</span>
-          <div class="project-meta"><span>P/03 · DESKTOP APP</span><span class="project-language language-swift"><i aria-hidden="true"></i>Swift</span></div>
-          <div class="project-visual mac-ui" aria-hidden="true">
-            <div class="mac-menu"><strong>●</strong><span>charl</span><span>Calendar</span><span>Tools</span><b>10:08</b></div>
-            <div class="menu-popover">
-              <div class="popover-head"><span>YOUR MENU BAR TOOLBOX</span><b>⌘</b></div>
-              <div class="tool-row"><i>31</i><span>Perpetual Calendar<small>Lunar dates included</small></span><b>›</b></div>
-              <div class="tool-row"><i>↺</i><span>Clipboard History<small>Everything within reach</small></span><b>›</b></div>
-              <div class="tool-row"><i>⌗</i><span>Screenshot &amp; Pin<small>Capture without friction</small></span><b>›</b></div>
-            </div>
-          </div>
-          <h3>charl</h3>
-          <p class="project-tagline">macOS 原生菜单栏工具箱</p>
-          <p class="project-description">把万年历、农历、剪贴板历史、截图与贴图收进菜单栏。原生 SwiftUI，无 Electron、无遥测，轻巧而克制。</p>
-          <ul class="project-tags" aria-label="项目技术"><li>SwiftUI</li><li>Menu Bar</li><li>No Telemetry</li></ul>
-          <div class="project-links"><a href="https://github.com/char518/charl" target="_blank" rel="noopener noreferrer">查看项目 <span aria-hidden="true">↗</span></a></div>
-        </article>
-
-        <article class="project-card project-card-wide reveal" data-tilt-card>
-          <span class="project-number" aria-hidden="true">04</span>
-          <div class="project-meta"><span>P/04 · JAVA EXPERIMENT</span><span class="project-language language-java"><i aria-hidden="true"></i>Java</span></div>
-          <div class="project-visual rpc-ui" aria-hidden="true">
-            <div class="rpc-grid"></div>
-            <div class="rpc-node"><small>01 / CALLER</small><strong>CLIENT</strong><span>invoke(request)</span></div>
-            <div class="rpc-connection"><span>REQUEST</span><div><i></i><b></b></div><small>NETWORK / RPC</small></div>
-            <div class="rpc-node rpc-server"><small>02 / PROVIDER</small><strong>SERVER</strong><span>return(response)</span></div>
-            <div class="rpc-log"><span>200 OK</span> · 12ms · connection established</div>
-          </div>
-          <h3>charlrpc</h3>
-          <p class="project-tagline">轻量级 RPC 调用框架实践</p>
-          <p class="project-description">一个用 Java 编写的简单 RPC 调用框架。通过亲手实现远程调用的核心流程，把分布式系统中看似理所当然的能力拆开来看。</p>
-          <ul class="project-tags" aria-label="项目技术"><li>RPC</li><li>Network</li><li>Distributed Systems</li></ul>
-          <div class="project-links"><a href="https://github.com/char518/charlrpc" target="_blank" rel="noopener noreferrer">查看项目 <span aria-hidden="true">↗</span></a></div>
-        </article>
+      <div class="repo-stream reveal" id="repo-stream">
+        <div class="repo-stream-head">
+          <p><span class="repo-pulse" aria-hidden="true"></span>LIVE FROM GITHUB · <span id="repo-count">SYNCING&hellip;</span></p>
+          <a class="repo-stream-link" href="https://github.com/char518?tab=repositories" target="_blank" rel="noopener noreferrer">在 GitHub 查看全部 <span aria-hidden="true">↗</span></a>
+        </div>
+        <ul class="repo-list" id="repo-list" aria-label="GitHub 公开仓库"></ul>
+        <p class="repo-note" id="repo-note">推一个新仓库到 GitHub，这里就会自动多一张卡，不用改首页。</p>
       </div>
     </section>
 
@@ -297,9 +206,9 @@
               <input id="terminal-command" name="command" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="输入 help 查看命令">
             </form>
             <div class="terminal-shortcuts" aria-label="快捷命令">
-              <button type="button" data-command="whoami">whoami</button><button type="button" data-command="projects">projects</button><button type="button" data-command="stack">stack</button><button type="button" data-command="now">now</button><button type="button" data-command="contact">contact</button><button type="button" data-command="clear">clear</button>
+              <button type="button" data-command="whoami">whoami</button><button type="button" data-command="projects">projects</button><button type="button" data-command="stack">stack</button><button type="button" data-command="now">now</button><button type="button" data-command="pet">pet</button><button type="button" data-command="feed ramen">feed</button><button type="button" data-command="contact">contact</button><button type="button" data-command="clear">clear</button>
             </div>
-            <p class="terminal-hint"><span>SYSTEM READY</span> TIP: 输入 help，或点击一个快捷命令。</p>
+            <p class="terminal-hint"><span>SYSTEM READY</span> TIP: 输入 help 看命令，feed ramen 喂薇薇，或 pet face wink 让她做个表情。</p>
           </div>
         </div>
       </div>
@@ -322,9 +231,14 @@
   </main>
 
   <footer class="site-footer shell">
-    <p>© <span id="current-year">2026</span> Charlie Green. Built with curiosity.</p>
+    <div class="footer-credit">
+      <p>© <span id="current-year">2026</span> Charlie Green. Built with curiosity.</p>
+      <p>桌宠形象是 Live2D 官方样本角色 Mao。This content uses sample data owned and copyrighted by Live2D Inc.</p>
+    </div>
     <div><a href="/archives/">博客</a><a href="/tags/">标签</a><a href="#top">回到顶部 ↑</a></div>
   </footer>
+  <!-- The Live2D companion builds its own DOM in assets/pet.js; nothing to mount here. -->
+  <script type="module" src="./assets/pet.js"></script>
 
 </body>
 </html>

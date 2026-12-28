@@ -1,0 +1,185 @@
+/*
+ * Live2D companion chrome.
+ *
+ * The widget DOM is created by oh-my-live2d: #oml2d-stage holds #oml2d-canvas, and the
+ * tips bubble plus the menu rail are inline-styled from the options object in pet.js.
+ * Only the stage and the canvas are styled here, because those are the two nodes whose
+ * inline styles do not collide with what pet.js passes in.
+ *
+ * The stage owns an inline `transform` (and the slide in/out animations that drive it),
+ * so every offset this file applies to the stage uses the independent `translate`
+ * property, which composes with `transform` instead of replacing it.
+ */
+
+#oml2d-stage {
+  transition: opacity 0.5s ease, translate 0.7s cubic-bezier(0.22, 0.75, 0.24, 1), filter 0.5s ease;
+}
+
+/* A pool of light under her, so she reads as sitting on the page rather than floating. */
+#oml2d-stage::before {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 190px;
+  height: 62px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(200, 247, 109, 0.2), rgba(200, 247, 109, 0) 70%);
+  transform: translateX(-50%);
+  content: "";
+  pointer-events: none;
+}
+
+#oml2d-canvas {
+  filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.55));
+}
+
+/* pet hide / the universe section taking over the screen */
+#oml2d-stage.is-off,
+#oml2d-stage.is-away {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#oml2d-stage.is-sleeping {
+  opacity: 0.66;
+}
+
+#oml2d-stage.is-sleeping #oml2d-canvas {
+  filter: grayscale(0.55) brightness(0.82) drop-shadow(0 16px 22px rgba(0, 0, 0, 0.55));
+}
+
+/* The terminal sits in the right column, so she steps to the far corner instead of
+   fading — the bubble stays readable while you are typing commands. */
+#oml2d-stage.is-shifted {
+  translate: calc(-100vw + 336px) 0;
+}
+
+/* While the page is moving she recedes so she never sits on a card mid-scroll. */
+#oml2d-stage.is-scrolling {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* Menu buttons: the library sets their colours inline, so hover feedback uses
+   properties it never touches instead of fighting inline styles with !important. */
+.oml2d-menus-item:hover {
+  filter: brightness(1.4) drop-shadow(0 0 8px rgba(200, 247, 109, 0.4));
+}
+
+/* --- reactions: transform the canvas, never the stage (see the header note) --- */
+
+#oml2d-canvas.is-hop {
+  animation: pet-hop 0.62s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+#oml2d-canvas.is-shake {
+  animation: pet-shake 0.5s ease-in-out;
+}
+
+#oml2d-canvas.is-tilt {
+  animation: pet-tilt 0.7s ease-in-out;
+}
+
+#oml2d-canvas.is-nod {
+  animation: pet-nod 0.5s ease-in-out;
+}
+
+@keyframes pet-hop {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-16px);
+  }
+  60% {
+    transform: translateY(2px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes pet-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-9px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateX(8px) rotate(1.5deg);
+  }
+  80% {
+    transform: translateX(-4px);
+  }
+}
+
+@keyframes pet-tilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  40% {
+    transform: rotate(2.5deg) translateY(2px);
+  }
+  75% {
+    transform: rotate(-1.2deg);
+  }
+}
+
+@keyframes pet-nod {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(7px) rotate(1.6deg);
+  }
+  65% {
+    transform: translateY(-2px) rotate(-0.6deg);
+  }
+}
+
+/* Footer attribution, required by the Live2D content licence for the sample character.
+   Lives here because the line only exists because of the companion. */
+.site-footer .footer-credit {
+  flex-direction: column;
+  gap: 6px;
+}
+
+@media (max-width: 600px) {
+  .site-footer .footer-credit {
+    gap: 4px;
+  }
+}
+
+/* The stage geometry comes from models[].stageStyle in pet.js; these only re-tune the
+   corner offsets that would otherwise land on top of the mobile nav. */
+@media (max-width: 900px) {
+  #oml2d-stage::before {
+    width: 158px;
+    height: 52px;
+  }
+}
+
+@media (max-width: 600px) {
+  #oml2d-stage.is-shifted {
+    opacity: 0;
+    pointer-events: none;
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #oml2d-stage {
+    transition: none;
+  }
+
+  #oml2d-canvas.is-hop,
+  #oml2d-canvas.is-shake,
+  #oml2d-canvas.is-tilt,
+  #oml2d-canvas.is-nod {
+    animation: none;
+  }
+}
